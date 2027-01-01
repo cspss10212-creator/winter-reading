@@ -6,29 +6,93 @@
   <title>寒假每日朗讀錄音站</title>
   <style>
     * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
-    body { background: #f4f7fb; margin: 0; padding: 20px 14px; display: flex; justify-content: center; }
-    .card { background: #fff; width: 100%; max-width: 440px; border-radius: 20px; padding: 24px 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); text-align: center; }
+    body {
+      background: #f4f7fb;
+      margin: 0;
+      padding: 20px 14px;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
     h1 { font-size: 22px; color: #2b4c7e; margin: 0 0 6px; }
-    label { display: block; text-align: left; font-weight: bold; margin: 12px 0 6px; }
-    select { width: 100%; padding: 12px; font-size: 16px; border-radius: 12px; border: 1.5px solid #cfd8dc; }
-    .timer { font-size: 32px; font-weight: bold; color: #e53935; margin: 18px 0 8px; }
-    .btn { width: 100%; padding: 15px; font-size: 17px; font-weight: bold; border: none; border-radius: 14px; cursor: pointer; margin-top: 10px; color: #fff; }
+    .subtitle { font-size: 14px; color: #666; margin-bottom: 14px; }
+    .tip-box {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      color: #8a6d3b;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      text-align: left;
+      line-height: 1.5;
+    }
+    label { display: block; text-align: left; font-weight: bold; margin: 12px 0 6px; color: #333; }
+    select {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 12px;
+      border: 1.5px solid #cfd8dc;
+      background: #fafafa;
+    }
+    .timer { font-size: 32px; font-weight: bold; color: #e53935; margin: 16px 0 8px; letter-spacing: 2px; }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: bold;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      margin-top: 10px;
+      color: #fff;
+      display: block;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-record { background: #ff7043; }
     .btn-stop { background: #546e7a; display: none; }
+    .btn-file { background: #3f51b5; }
     .btn-upload { background: #26a69a; display: none; }
+    .file-name { font-size: 13px; color: #555; margin-top: 8px; word-break: break-all; }
     audio { width: 100%; margin-top: 14px; display: none; }
-    #status { margin-top: 14px; font-weight: bold; color: #2b4c7e; word-break: break-word; }
+    #status { margin-top: 14px; font-weight: bold; color: #2b4c7e; word-break: break-word; min-height: 22px; }
+    .success-box {
+      background: #e8f5e9;
+      color: #2e7d32;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 14px;
+      display: none;
+      font-weight: bold;
+      line-height: 1.6;
+    }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>🎤 寒假每日朗讀</h1>
+    <div class="subtitle">不用帳號密碼，可直接錄音或選音檔上傳！</div>
+
+    <div class="tip-box">
+      💡 若從 LINE 點開無法錄音，請點右下角 <b>⋮ →「以預設瀏覽器開啟」</b>（Chrome / Safari）；若仍被擋，可改用下方的 <b>「選檔上傳」</b>。
+    </div>
+
     <label for="student">1. 我是誰？</label>
     <select id="student">
       <option value="1號">1號</option>
       <option value="2號">2號</option>
       <option value="3號">3號</option>
     </select>
+
     <label for="day">2. 今天是第幾天？</label>
     <select id="day">
       <option value="Day 1">Day 1</option><option value="Day 2">Day 2</option><option value="Day 3">Day 3</option>
@@ -37,19 +101,46 @@
       <option value="Day 10">Day 10</option><option value="Day 11">Day 11</option><option value="Day 12">Day 12</option>
       <option value="Day 13">Day 13</option><option value="Day 14">Day 14</option>
     </select>
+
     <div class="timer" id="timer">00:00</div>
+
     <button class="btn btn-record" id="btnRecord" onclick="startRec()">🔴 開始錄音</button>
     <button class="btn btn-stop" id="btnStop" onclick="stopRec()">⏹️ 停止錄音</button>
+
+    <label class="btn btn-file" for="audioFile">📱 用手機錄音機錄好，直接選檔上傳</label>
+    <input type="file" id="audioFile" accept="audio/*,.m4a,.mp3,.aac,.3gp,.wav,.ogg" style="display:none;" onchange="handleFileSelect(event)">
+    <div class="file-name" id="fileName"></div>
+
     <audio id="preview" controls></audio>
     <button class="btn btn-upload" id="btnUpload" onclick="sendAudio()">📤 上傳給老師</button>
+
     <div id="status"></div>
+    <div class="success-box" id="successBox">
+      🎉 已送出！請到打卡表確認是否寫入完成。
+    </div>
   </div>
+
   <script>
     const APPS_SCRIPT_EXEC_URL = "https://script.google.com/macros/s/AKfycbyRw8_Sty3mNuxsJA1koMFgUQnSvxdGtRWY5HYvJfBuBvA1Lhkwh6SGIG4AYvUVBTlE7w/exec";
-    let recorder, chunks = [], blob = null, mime = "", timer, sec = 0;
+    let recorder, chunks = [], blob = null, mime = "", fileName = "", source = "獨立頁錄音", timer, sec = 0;
+
+    function setPreview(newBlob, newMime, newFileName, newSource) {
+      blob = newBlob;
+      mime = newMime || "audio/mp4";
+      fileName = newFileName || "";
+      source = newSource;
+
+      const p = document.getElementById("preview");
+      p.src = URL.createObjectURL(blob);
+      p.style.display = "block";
+      document.getElementById("btnUpload").style.display = "block";
+      document.getElementById("successBox").style.display = "none";
+      document.getElementById("status").innerText = "可以先試聽，沒問題再按「上傳給老師」！";
+    }
 
     async function startRec() {
       document.getElementById("status").innerText = "";
+      document.getElementById("successBox").style.display = "none";
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         mime = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
@@ -57,17 +148,16 @@
         chunks = [];
         recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
         recorder.onstop = () => {
-          mime = recorder.mimeType || mime || "audio/webm";
-          blob = new Blob(chunks, { type: mime });
-          const p = document.getElementById("preview");
-          p.src = URL.createObjectURL(blob);
-          p.style.display = "block";
-          document.getElementById("btnUpload").style.display = "block";
-          document.getElementById("status").innerText = "試聽後按上傳給老師！";
+          const finalMime = recorder.mimeType || mime || "audio/webm";
+          const recBlob = new Blob(chunks, { type: finalMime });
+          document.getElementById("fileName").innerText = "來源：網頁即時錄音";
+          setPreview(recBlob, finalMime, "", "獨立頁錄音");
+          document.getElementById("btnRecord").innerText = "🔄 重新錄音";
           stream.getTracks().forEach(t => t.stop());
         };
         recorder.start();
         sec = 0;
+        document.getElementById("timer").innerText = "00:00";
         timer = setInterval(() => {
           sec++;
           document.getElementById("timer").innerText =
@@ -75,8 +165,9 @@
         }, 1000);
         document.getElementById("btnRecord").style.display = "none";
         document.getElementById("btnStop").style.display = "block";
+        document.getElementById("status").innerText = "錄音中... 請開始朗讀！";
       } catch (err) {
-        document.getElementById("status").innerText = "麥克風錯誤：" + err.name;
+        document.getElementById("status").innerText = "麥克風錯誤：" + err.name + "，請改用下方「選檔上傳」";
       }
     }
 
@@ -87,13 +178,29 @@
       document.getElementById("btnRecord").style.display = "block";
     }
 
+    function handleFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (file.size > 35 * 1024 * 1024) {
+        document.getElementById("status").innerText = "檔案太大囉，請分段錄音或控制在 3 分鐘內再上傳！";
+        return;
+      }
+
+      document.getElementById("fileName").innerText = "已選檔案：" + file.name;
+      setPreview(file, file.type, file.name, "選檔上傳");
+    }
+
     function sendAudio() {
       if (!blob) return;
+      const btnUpload = document.getElementById("btnUpload");
+      btnUpload.disabled = true;
+      document.getElementById("status").innerText = "傳送中，請稍候... ⏳";
+
       const reader = new FileReader();
       reader.readAsDataURL(blob);
       reader.onloadend = async () => {
         const base64Data = reader.result.split(",")[1];
-        document.getElementById("status").innerText = "傳送中...";
         try {
           await fetch(APPS_SCRIPT_EXEC_URL, {
             method: "POST",
@@ -103,12 +210,21 @@
               student: document.getElementById("student").value,
               day: document.getElementById("day").value,
               mimeType: mime,
-              source: "獨立頁錄音",
-              base64Data
+              fileName: fileName,
+              source: source,
+              base64Data: base64Data
             })
           });
-          document.getElementById("status").innerText = "🎉 已送出！請老師在打卡表確認。";
+          btnUpload.disabled = false;
+          document.getElementById("status").innerText = "";
+          document.getElementById("successBox").style.display = "block";
+          btnUpload.style.display = "none";
+          document.getElementById("preview").style.display = "none";
+          document.getElementById("fileName").innerText = "";
+          document.getElementById("audioFile").value = "";
+          document.getElementById("btnRecord").innerText = "🔴 開始錄音";
         } catch (e) {
+          btnUpload.disabled = false;
           document.getElementById("status").innerText = "送出失敗，請稍後再試。";
         }
       };

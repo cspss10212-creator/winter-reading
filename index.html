@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>寒假每日朗讀錄音站</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+    body { background: #f4f7fb; margin: 0; padding: 20px 14px; display: flex; justify-content: center; }
+    .card { background: #fff; width: 100%; max-width: 440px; border-radius: 20px; padding: 24px 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); text-align: center; }
+    h1 { font-size: 22px; color: #2b4c7e; margin: 0 0 6px; }
+    label { display: block; text-align: left; font-weight: bold; margin: 12px 0 6px; }
+    select { width: 100%; padding: 12px; font-size: 16px; border-radius: 12px; border: 1.5px solid #cfd8dc; }
+    .timer { font-size: 32px; font-weight: bold; color: #e53935; margin: 18px 0 8px; }
+    .btn { width: 100%; padding: 15px; font-size: 17px; font-weight: bold; border: none; border-radius: 14px; cursor: pointer; margin-top: 10px; color: #fff; }
+    .btn-record { background: #ff7043; }
+    .btn-stop { background: #546e7a; display: none; }
+    .btn-upload { background: #26a69a; display: none; }
+    audio { width: 100%; margin-top: 14px; display: none; }
+    #status { margin-top: 14px; font-weight: bold; color: #2b4c7e; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎤 寒假每日朗讀</h1>
+    <label for="student">1. 我是誰？</label>
+    <select id="student">
+      <option value="1號">1號</option>
+      <option value="2號">2號</option>
+      <option value="3號">3號</option>
+    </select>
+    <label for="day">2. 今天是第幾天？</label>
+    <select id="day">
+      <option value="Day 1">Day 1</option><option value="Day 2">Day 2</option><option value="Day 3">Day 3</option>
+      <option value="Day 4">Day 4</option><option value="Day 5">Day 5</option><option value="Day 6">Day 6</option>
+      <option value="Day 7">Day 7</option><option value="Day 8">Day 8</option><option value="Day 9">Day 9</option>
+      <option value="Day 10">Day 10</option><option value="Day 11">Day 11</option><option value="Day 12">Day 12</option>
+      <option value="Day 13">Day 13</option><option value="Day 14">Day 14</option>
+    </select>
+    <div class="timer" id="timer">00:00</div>
+    <button class="btn btn-record" id="btnRecord" onclick="startRec()">🔴 開始錄音</button>
+    <button class="btn btn-stop" id="btnStop" onclick="stopRec()">⏹️ 停止錄音</button>
+    <audio id="preview" controls></audio>
+    <button class="btn btn-upload" id="btnUpload" onclick="sendAudio()">📤 上傳給老師</button>
+    <div id="status"></div>
+  </div>
+  <script>
+    const APPS_SCRIPT_EXEC_URL = "https://script.google.com/macros/s/AKfycbyRw8_Sty3mNuxsJA1koMFgUQnSvxdGtRWY5HYvJfBuBvA1Lhkwh6SGIG4AYvUVBTlE7w/exec";
+    let recorder, chunks = [], blob = null, mime = "", timer, sec = 0;
+
+    async function startRec() {
+      document.getElementById("status").innerText = "";
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mime = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
+        recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+        chunks = [];
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          mime = recorder.mimeType || mime || "audio/webm";
+          blob = new Blob(chunks, { type: mime });
+          const p = document.getElementById("preview");
+          p.src = URL.createObjectURL(blob);
+          p.style.display = "block";
+          document.getElementById("btnUpload").style.display = "block";
+          document.getElementById("status").innerText = "試聽後按上傳給老師！";
+          stream.getTracks().forEach(t => t.stop());
+        };
+        recorder.start();
+        sec = 0;
+        timer = setInterval(() => {
+          sec++;
+          document.getElementById("timer").innerText =
+            String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+        }, 1000);
+        document.getElementById("btnRecord").style.display = "none";
+        document.getElementById("btnStop").style.display = "block";
+      } catch (err) {
+        document.getElementById("status").innerText = "麥克風錯誤：" + err.name;
+      }
+    }
+
+    function stopRec() {
+      clearInterval(timer);
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      document.getElementById("btnStop").style.display = "none";
+      document.getElementById("btnRecord").style.display = "block";
+    }
+
+    function sendAudio() {
+      if (!blob) return;
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = async () => {
+        const base64Data = reader.result.split(",")[1];
+        document.getElementById("status").innerText = "傳送中...";
+        try {
+          await fetch(APPS_SCRIPT_EXEC_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              student: document.getElementById("student").value,
+              day: document.getElementById("day").value,
+              mimeType: mime,
+              source: "獨立頁錄音",
+              base64Data
+            })
+          });
+          document.getElementById("status").innerText = "🎉 已送出！請老師在打卡表確認。";
+        } catch (e) {
+          document.getElementById("status").innerText = "送出失敗，請稍後再試。";
+        }
+      };
+    }
+  </script>
+</body>
+</html>
